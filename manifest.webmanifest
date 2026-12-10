@@ -2,7 +2,7 @@
   "name": "Walkie 走走",
   "short_name": "Walkie",
   "description": "Walk + talk: your saved NYC places, nearby tips and voice walking directions.",
-  "start_url": "walk.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F5F7FB",

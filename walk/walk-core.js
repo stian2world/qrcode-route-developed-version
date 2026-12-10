@@ -577,7 +577,6 @@ function setLang(l) {
   document.querySelector('[data-mode="explore"]').textContent = T('Explore', '逛逛');
   document.querySelector('[data-mode="plan"]').textContent = T('Plan my day', '规划行程');
   document.getElementById('heard').textContent = T('Ask me anything nearby', '点一下，问附近有什么');
-  document.querySelector('.sheet-foot a').textContent = T('Desktop planner', '电脑版规划');
   setAlerts(alertsOn);
   renderChips();
   renderList();
