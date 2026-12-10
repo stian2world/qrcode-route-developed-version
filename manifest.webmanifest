@@ -1,0 +1,15 @@
+{
+  "name": "Walkie 走走",
+  "short_name": "Walkie",
+  "description": "Walk + talk: your saved NYC places, nearby tips and voice walking directions.",
+  "start_url": "walk.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#3D6FE6",
+  "icons": [
+    { "src": "icons/walkie-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/walkie-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/walkie.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

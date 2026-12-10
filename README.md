@@ -32,3 +32,19 @@ Open `index.html` (GitHub Pages: https://stian2world.github.io/qrcode-tracking/)
 - `map/map-day.js` — arranging and timing the day, circling places
 - `map/map-import.js` — Takeout / .json import
 - `map/map.css` — styles
+
+## 🚶 Walkie 走走 (walk.html) — the phone companion
+
+Open `walk.html` on your phone (from the website, so it's https). It knows
+where you are and talks to you through your earphones:
+
+- **Passing a saved place** (within ~120 m): it tells you what it is and how far.
+- **Ask, in English or 中文** (tap the mic): "what's nearby?", "any food nearby?",
+  "附近有什么好玩的/好吃的/公园/博物馆", "the second one / 第二个",
+  "tell me more / 介绍一下", "take me there / 带我去", "add it to my plan / 加进行程",
+  "what's my plan / 我的行程", "how far / 还有多远", "stop / 停止导航".
+- **Walking directions by voice**: "In 70 meters, turn right onto Main Street…"
+  (routes from the free OpenStreetMap foot router; straight-line guide if offline).
+- **🧪 Pretend spots** let you try it indoors: pick one and "take me there" walks
+  you along the route for a demo.
+- The plan is shared with the planner when both are opened on the same device.

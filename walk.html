@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Walkie">
+  <title>Walkie 走走</title>
+  <link rel="icon" href="icons/walkie.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/walkie-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="walk/walk.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Top: where you are + the two modes -->
+  <header class="top">
+    <div class="where-pill">
+      <svg viewBox="0 0 24 24" class="pin-ico" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>
+      <span id="where-text">Walkie</span>
+      <button id="lang-btn" type="button" class="mini" aria-label="切换到中文 / Switch language">中</button>
+    </div>
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button type="button" role="tab" aria-selected="true" data-mode="explore" class="on">Explore</button>
+      <button type="button" role="tab" aria-selected="false" data-mode="plan">Plan my day</button>
+    </div>
+  </header>
+
+  <!-- Left rail: how long to get to the place you picked -->
+  <aside id="rail" aria-label="Travel time" hidden>
+    <button type="button" class="rail-item" data-way="walk">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 2 2v4M7 12l3-4 4 1 2 3 3 1M10 8l-1 5 3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b id="rail-walk">–</b><small id="rail-walk-l">walk</small>
+    </button>
+    <button type="button" class="rail-item" data-way="transit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11h14M8 21l2-4M16 21l-2-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg>
+      <b id="rail-transit">–</b><small id="rail-transit-l">train</small>
+    </button>
+    <button type="button" class="rail-close" aria-label="Close">✕</button>
+  </aside>
+
+  <!-- Turn-by-turn card -->
+  <section id="nav-card" role="status" aria-label="Directions" hidden>
+    <div class="nav-icon" id="nav-icon">⬆️</div>
+    <div class="nav-text">
+      <div class="nav-main" id="nav-main">…</div>
+      <div class="nav-sub" id="nav-sub"></div>
+    </div>
+    <button id="nav-stop" type="button" aria-label="Stop navigation">✕</button>
+  </section>
+
+  <!-- "You're near … — go?" -->
+  <section id="ask-card" role="alert" hidden>
+    <div class="ask-text" id="ask-text"></div>
+    <div class="ask-btns"><button type="button" id="ask-yes">Go</button><button type="button" id="ask-no" class="ghost">Not now</button></div>
+  </section>
+
+  <!-- Bottom sheet: drag up / down -->
+  <main id="sheet" aria-label="Places">
+    <button id="mic" type="button" aria-label="Talk"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" class="grab" aria-label="Show more or less of the list" aria-expanded="true"><span></span></button>
+    <div id="caption"><div id="heard">Ask me anything nearby</div><div id="said"></div></div>
+
+    <div id="place-card" hidden></div>
+
+    <!-- Explore -->
+    <div class="pane" data-pane="explore">
+      <div id="chips" class="chips"></div>
+      <ol id="nearby" class="list"></ol>
+    </div>
+
+    <!-- Plan my day -->
+    <div class="pane" data-pane="plan" hidden>
+      <div class="plan-head">
+        <h3 id="plan-title">Today's plan</h3>
+        <div class="plan-btns">
+          <button type="button" id="arrange-btn">Arrange</button>
+          <button type="button" id="export-btn" class="ghost">Export</button>
+        </div>
+      </div>
+      <ol id="day" class="day"></ol>
+      <h4 class="add-title" id="add-title">Add from your saved places</h4>
+      <div id="plan-chips" class="chips"></div>
+      <ol id="plan-pick" class="list"></ol>
+    </div>
+
+    <div class="sheet-foot">
+      <select id="loc-source" aria-label="Location">
+        <option value="gps">📍 Real GPS</option>
+        <option value="demo:40.7593,-73.8303">🧪 Pretend: Flushing–Main St</option>
+        <option value="demo:40.7359,-73.9906">🧪 Pretend: Union Square</option>
+        <option value="demo:40.7570,-73.9860">🧪 Pretend: Times Square</option>
+        <option value="demo:40.7527,-73.9772">🧪 Pretend: Grand Central</option>
+        <option value="demo:40.7794,-73.9632">🧪 Pretend: The Met</option>
+        <option value="demo:40.7194,-74.0430">🧪 Pretend: Grove St (home)</option>
+      </select>
+      <button id="alert-btn" type="button" class="ghost">🔔 Tell me what I pass</button>
+      <a href="index.html" class="ghost">Desktop planner</a>
+      <span class="ver">version Dec 10 · walkie 6</span>
+    </div>
+  </main>
+
+  <div id="start" role="dialog" aria-modal="true" aria-label="Walkie">
+    <div class="start-hero">
+      <div class="start-logo" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <ellipse class="shadow" cx="50" cy="92" rx="12" ry="3" fill="#3D6FE6"/>
+          <g class="pin">
+            <path d="M50 88C50 88 24 62 24 41a26 26 0 1 1 52 0c0 21-26 47-26 47z" fill="#3D6FE6"/>
+            <rect class="bar b1" x="36" y="36" width="6" height="12" rx="3" fill="#fff"/>
+            <rect class="bar b2" x="47" y="29" width="6" height="26" rx="3" fill="#fff"/>
+            <rect class="bar b3" x="58" y="36" width="6" height="12" rx="3" fill="#fff"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="start-btns">
+      <button type="button" data-lang="en">Start in English</button>
+      <button type="button" data-lang="zh" class="ghost">用中文开始</button>
+      <p class="ver">version Dec 10 · walkie 6</p>
+    </div>
+  </div>
+  </div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="config.js"></script>
+  <script src="map/routes.js"></script>
+  <script src="subway.js"></script>
+  <script src="map/map-geo.js"></script>
+  <script src="my-places.js"></script>
+  <script src="more-places.js"></script>
+  <script src="walk/walk-core.js"></script>
+  <script src="walk/walk-trip.js"></script>
+  <script src="walk/walk-nav.js"></script>
+  <script src="walk/walk-plan.js"></script>
+  <script src="walk/walk-voice.js"></script>
+</body>
+</html>

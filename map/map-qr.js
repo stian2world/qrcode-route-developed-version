@@ -152,7 +152,10 @@ function scanFrame(now) {
   }
   // Then sweep for new cards, a few milliseconds per frame.
   let n = 0;
-  while (n < sweep.length && (n === 0 || performance.now() - t0 < 16)) {
+  // While a hand is in view, spend less time looking for new cards so the
+  // gestures stay quick (cards already found are still tracked above).
+  const budget = typeof handSeenAt === 'number' && now - handSeenAt < 1000 ? 5 : 16;
+  while (n < sweep.length && (n === 0 || performance.now() - t0 < budget)) {
     const hit = readWindow(frame, sweep[sweepAt]);
     sweepAt = (sweepAt + 1) % sweep.length;
     n++;
